@@ -86,7 +86,6 @@ export class SliderWidget {
     if (!this.dragging) return false;
 
     if (event.buttons !== 1) {
-      console.log("[OlmLGG] SAFEGUARD NO MOVE BUTTON UP");
       this.onMouseUp();
       return false;
     }

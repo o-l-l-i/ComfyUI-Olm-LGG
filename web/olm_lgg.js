@@ -27,11 +27,9 @@ function removeInputs(node, filter) {
         !Array.isArray(node.inputs)) {
         return;
     }
-    console.log(`[OlmLGG] Node ${node.id}: removeInputs`);
     for (let i = node.inputs.length - 1; i >= 0; i--) {
         if (filter(node.inputs[i])) {
             try {
-                console.log(`[OlmLGG] Node ${node.id}: removed input:`, node.inputs[i].name);
                 node.removeInput(i);
             } catch (error) {
                 console.warn(`[OlmLGG] Node ${node.id}: skipping input removal (graph not ready):`, node.inputs[i].name);
@@ -95,7 +93,6 @@ app.registerExtension({
 
         this.widgets.forEach((w) => {
           if (w.name === "version" || w.name.endsWith("_hue") || w.name.endsWith("_sat")) {
-            console.log(`[OlmLGG] Node ${this.id}: Hiding widget`, w.name);
             w.hidden = true;
             w.computeSize = function () {
               return [0, -4];
@@ -116,11 +113,6 @@ app.registerExtension({
               widget.value = values[key];
             }
           }
-
-          console.log(`[OlmLGG] Node ${this.id}: updateLGGValue(${type})`, {
-            previous: prev,
-            updated: this.properties.lgg_values[type],
-          });
 
           this.setDirtyCanvas(true, true);
           this.requestPreviewUpdate();
@@ -150,7 +142,6 @@ app.registerExtension({
         );
 
         const createSlider = (name) => {
-          console.log("[OlmLGG] createSlider, name:", name);
           return new SliderWidget(
             this,
             `${name}_StrengthSlider`,
@@ -197,13 +188,9 @@ app.registerExtension({
         this.onWidgetChanged = (name, value, prev_value) => {
           if (!name || name === undefined) return;
 
-          console.log("[OlmLGG] onWidgetChanged, name:", name, ", value:", value, ", prev_value:", prev_value);
-
           if (name.endsWith("_strength")) {
-            console.log("[OlmLGG] Strength value adjusted.");
             const type = name.split("_")[0];
             if (this[`${type}Slider`] && typeof this[`${type}Slider`].setValue === 'function') {
-              console.log(`[OlmLGG] Node ${this.id}: Widget ${name} changed externally to ${value}`);
               this[`${type}Slider`].setValue(value, true);
               this.properties.lgg_values[type].strength = value;
               this.setDirtyCanvas(true, true);
@@ -214,7 +201,6 @@ app.registerExtension({
             const type = name.split("_")[0];
             const slider = this[`${type}LumaSlider`];
             if (slider && typeof slider.setValue === 'function') {
-              console.log(`[OlmLGG] luma widget changed externally → ${type}: ${value}`);
               slider.setValue(value, true);
               if (this.properties.lgg_values?.[type]) {
                 this.properties.lgg_values[type].luma = value;
@@ -269,10 +255,6 @@ app.registerExtension({
               debugReset[key] = { ...defaults };
             }
 
-            console.log(
-              `[OlmLGG] Node ${this.id}: Reset adjustments`,
-              debugReset
-            );
             this.requestPreviewUpdate();
             this.setDirtyCanvas(true, true);
           }
@@ -431,7 +413,6 @@ app.registerExtension({
 
 
       nodeType.prototype.onExecuted = function (message) {
-        console.log(`[OlmLGG] Node ${this.id}: onExecuted`);
         onExecutedOriginal?.apply(this, arguments);
 
         let key = message?.cache_key;
@@ -450,7 +431,6 @@ app.registerExtension({
 
 
       nodeType.prototype.forceUpdate = function () {
-        console.log(`[OlmLGG] Node ${this.id}: forceUpdate`);
         const versionWidget = this.widgets.find(w => w.name === "version");
         if (versionWidget) {
           versionWidget.value = Date.now().toString();
@@ -480,11 +460,6 @@ app.registerExtension({
               lumaSlider.setValue(values.luma ?? 0.0, true);
             }
           }
-
-          console.log(
-            `[OlmLGG] Node ${this.id}: Configured from saved state:`,
-            this.properties.lgg_values
-          );
         }
 
         removeInputs(this, input => input.type === "FLOAT");
@@ -496,7 +471,6 @@ app.registerExtension({
 
 
       nodeType.prototype.onAdded = function () {
-        console.log("[OlmLGG] onAdded");
 
         const node = this;
 
@@ -527,7 +501,6 @@ app.registerExtension({
 
         node.onMouseUp = function (event, localPos, graphCanvas) {
           if (originalOnMouseUp?.call(this, event, localPos, graphCanvas)) return true;
-          console.log(`[OlmLGG] Node ${this.id}: onMouseUp`);
           if (this.custom_widgets) {
             for (const w of this.custom_widgets) {
               if (w.onMouseUp?.(event, localPos)) return true;
@@ -538,11 +511,9 @@ app.registerExtension({
 
         node.onMouseLeave = function (event, localPos, graphCanvas) {
           if (originalOnMouseLeave?.call(this, event, localPos, graphCanvas)) return true;
-          console.log(`[OlmLGG] Node ${this.id}: onMouseLeave`);
           if (this.custom_widgets) {
             for (const w of this.custom_widgets) {
               if (w.onMouseUp?.(event, localPos)) {
-                console.log(`[OlmLGG] Widget ${w.name}: onMouseLeave triggered onMouseUp fallback`);
                 return true;
               }
             }

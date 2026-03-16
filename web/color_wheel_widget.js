@@ -75,11 +75,9 @@ export class ColorWheelWidget {
 
 
   onMouseDown(event, localPos) {
-    console.log("[OlmLGG] onMouseDown, event:", event);
     const { x, y } = this.getLocalMouse(localPos);
     const dist = Math.sqrt(x * x + y * y);
     if (dist <= JOYSTICK_RADIUS) {
-      console.log("[OlmLGG] Dragging joystick");
       this.dragging = true;
       this.updateValue(x, y);
       this.node.setDirtyCanvas(true, true);
@@ -94,7 +92,6 @@ export class ColorWheelWidget {
     if (!this.dragging) return false;
 
     if (event.buttons !== 1) {
-      console.log("[OlmLGG] SAFEGUARD NO MOVE BUTTON UP");
       this.onMouseUp();
       return false;
     }
@@ -112,13 +109,6 @@ export class ColorWheelWidget {
 
   onMouseUp() {
     if (this.dragging) {
-      console.log(
-        `[OlmLGG] Widget ${
-          this.name
-        }: onMouseUp. Finalized drag at hue=${this.value.hue.toFixed(
-          3
-        )}, sat=${this.value.sat.toFixed(3)}`
-      );
       this.dragging = false;
       this.node.setDirtyCanvas(true, true);
       return true;
@@ -143,14 +133,6 @@ export class ColorWheelWidget {
 
     this.value.hue = angle / PI2;
     this.value.sat = clampedDist / JOYSTICK_RADIUS;
-
-    console.log(
-      `[OlmLGG] Node ${this.node.id} (${
-        this.name
-      }): updateValue — new hue: ${this.value.hue.toFixed(
-        2
-      )}, sat: ${this.value.sat.toFixed(2)}`
-    );
 
     if (this.callback) {
       this.callback(this.value);
